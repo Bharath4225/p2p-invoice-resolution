@@ -1,0 +1,22 @@
+{
+  "name": "harbour-and-pine-sap-p2p-invoice-resolution",
+  "version": "1.0.0",
+  "description": "SAP Fiori / S/4HANA OData V4 Supplier Invoice Exception Resolution Engine for Harbour & Pine Retail",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "sap",
+    "fiori",
+    "s4hana",
+    "p2p",
+    "procure-to-pay",
+    "invoice-exceptions",
+    "three-way-matching",
+    "odata-v4"
+  ],
+  "author": "Google Antigravity & Harbour and Pine Engineering",
+  "license": "UNLICENSED"
+}

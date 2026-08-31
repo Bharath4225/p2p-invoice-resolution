@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harbour & Pine Retail - SAP Invoice Exception Resolution Hub</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sap: {
+              shell: '#1d2d3e',
+              primary: '#0070f2',
+              hover: '#005bc5',
+              dark: '#14202c',
+              bg: '#f5f6f7'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js CDN for Enterprise Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom SAP Fiori Horizon Styles -->
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col antialiased select-none">
+
+  <!-- SAP Fiori ShellBar -->
+  <header class="sap-shellbar sticky top-0 z-40 px-4 flex items-center justify-between">
+    <!-- Left: Brand & Title -->
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('dashboard')">
+        <div class="w-8 h-8 rounded bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center font-black text-white text-sm shadow">
+          HP
+        </div>
+        <div class="leading-tight">
+          <span class="font-bold text-sm text-white tracking-wide block">HARBOUR & PINE</span>
+          <span class="text-[10px] text-sky-300 uppercase tracking-wider font-semibold">SAP S/4HANA P2P Resolution</span>
+        </div>
+      </div>
+
+      <!-- Company Code Indicator -->
+      <div class="hidden md:flex items-center gap-1.5 ml-4 px-2.5 py-1 bg-slate-800/80 rounded border border-slate-700 text-xs text-slate-300">
+        <span class="text-sky-400 font-mono font-bold">1000</span>
+        <span class="text-slate-400">UK Retail Operations</span>
+      </div>
+    </div>
+
+    <!-- Center: Global Quick Search -->
+    <div class="hidden lg:flex items-center flex-1 max-w-md mx-8">
+      <div class="relative w-full">
+        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-xs">🔍</span>
+        <input type="text" placeholder="Global SAP Search (e.g. INV-460025, Greenford, PO-460025)..." 
+          onkeypress="if(event.key==='Enter'){ state.filters.search=this.value; navigateTo('queue'); }"
+          class="w-full pl-8 pr-4 py-1.5 bg-slate-800/90 text-white placeholder-slate-400 rounded-lg text-xs border border-slate-700 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400" />
+      </div>
+    </div>
+
+    <!-- Right: Persona Role Switcher, Notifications, User Profile -->
+    <div class="flex items-center gap-3">
+      <!-- Quick Role Switcher Dropdown -->
+      <div class="flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
+        <span class="text-[11px] text-slate-400 hidden sm:inline">Persona:</span>
+        <select onchange="switchUser(this.value)" class="bg-transparent text-xs text-white font-semibold outline-none cursor-pointer">
+          <option value="USR-101" class="bg-slate-800 text-white">Sarah Jenkins (AP Manager)</option>
+          <option value="USR-102" class="bg-slate-800 text-white">David Chen (AP Analyst)</option>
+          <option value="USR-103" class="bg-slate-800 text-white">Marcus Vance (Procurement Mgr)</option>
+          <option value="USR-104" class="bg-slate-800 text-white">Elena Rostova (Approver)</option>
+        </select>
+      </div>
+
+      <!-- Notification Bell -->
+      <button onclick="navigateTo('notifications')" class="relative p-1.5 text-slate-300 hover:text-white rounded hover:bg-slate-800 transition">
+        <span class="text-base">🔔</span>
+        <span id="shell-notif-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">3</span>
+      </button>
+
+      <!-- User Avatar Profile -->
+      <div class="flex items-center gap-2 pl-2 border-l border-slate-700 cursor-pointer" onclick="navigateTo('login')">
+        <div id="shell-user-avatar" class="w-7 h-7 rounded-full bg-sky-600 text-white font-bold text-xs flex items-center justify-center shadow">
+          SJ
+        </div>
+        <div class="hidden sm:block text-left leading-none">
+          <span id="shell-user-name" class="text-xs font-bold text-white block">Sarah Jenkins</span>
+          <span id="shell-user-role" class="text-[10px] text-slate-300">AP Manager</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Body Layout -->
+  <div class="flex-1 flex overflow-hidden">
+    <!-- Left Navigation Sidebar -->
+    <aside class="w-60 bg-[#16222f] text-slate-300 flex flex-col shrink-0 border-r border-slate-800">
+      <!-- Main Nav Items -->
+      <nav class="flex-1 py-4 px-2 space-y-1 text-xs font-medium overflow-y-auto">
+        <div class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Core Operations</div>
+        
+        <button data-nav-target="dashboard" onclick="navigateTo('dashboard')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition group">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">📊</span>
+            <span class="font-semibold text-sm">Dashboard</span>
+          </div>
+          <span class="text-[10px] text-slate-400 group-hover:text-white">Live</span>
+        </button>
+
+        <button data-nav-target="queue" onclick="navigateTo('queue')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition group">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">📋</span>
+            <span class="font-semibold text-sm">Exception Queue</span>
+          </div>
+          <span class="text-[10px] bg-slate-800 text-sky-400 px-2 py-0.5 rounded font-mono font-bold">24</span>
+        </button>
+
+        <button data-nav-target="approvals" onclick="navigateTo('approvals')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition group">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">✍️</span>
+            <span class="font-semibold text-sm">Approvals Inbox</span>
+          </div>
+          <span id="nav-approval-badge" class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-mono font-bold">3</span>
+        </button>
+
+        <button data-nav-target="tasks" onclick="navigateTo('tasks')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition group">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">✅</span>
+            <span class="font-semibold text-sm">My Action Tasks</span>
+          </div>
+          <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">6</span>
+        </button>
+
+        <div class="pt-4 px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Analytics & Controls</div>
+
+        <button data-nav-target="analytics" onclick="navigateTo('analytics')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">📈</span>
+            <span class="font-semibold text-sm">P2P Analytics</span>
+          </div>
+        </button>
+
+        <button data-nav-target="audit" onclick="navigateTo('audit')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">📜</span>
+            <span class="font-semibold text-sm">Enterprise Audit Log</span>
+          </div>
+        </button>
+
+        <button data-nav-target="notifications" onclick="navigateTo('notifications')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">🔔</span>
+            <span class="font-semibold text-sm">Alerts & Notices</span>
+          </div>
+        </button>
+
+        <button data-nav-target="settings" onclick="navigateTo('settings')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">⚙️</span>
+            <span class="font-semibold text-sm">Tolerance Settings</span>
+          </div>
+        </button>
+
+        <div class="pt-4 px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Session</div>
+
+        <button data-nav-target="login" onclick="navigateTo('login')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">👥</span>
+            <span class="font-semibold text-sm">Switch Persona</span>
+          </div>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer: SAP S/4HANA Status Indicator -->
+      <div class="p-3 bg-slate-900 border-t border-slate-800 text-[11px]">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>SAP OData V4 Ready</span>
+          </div>
+          <span class="text-[10px] text-slate-500 font-mono">v2.4.0</span>
+        </div>
+        <p class="text-[10px] text-slate-400 mt-1">Simulated In-Memory Buffer</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-100" id="app-main-content">
+      <!-- Dynamically rendered by app.js -->
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-md"></div>
+
+  <!-- Modal Dialog Backdrop & Container -->
+  <div id="modal-container" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
+    <!-- Injected dynamically -->
+  </div>
+
+  <!-- Load Data & Application Scripts -->
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
